@@ -1,0 +1,45 @@
+name: happybee
+description: HappyBee - MVP móvil para formar hábitos de higiene bucal en niños de 7 a 12 años, con seguimiento para apoderados.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  cloud_firestore: ^7.1.0
+  firebase_storage: ^14.0.1
+  camera: ^0.12.0
+  flutter_riverpod: ^3.0.0
+  wakelock_plus: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/logo/
+  fonts:
+    - family: LouisGeorgeCafe
+      fonts:
+        - asset: assets/brand/typography/Louis_George_Cafe_Bold.ttf
+          weight: 700
+    - family: Heatwood
+      fonts:
+        - asset: assets/brand/typography/Heatwood.ttf
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/brand/icon/app_icon.png"
+  adaptive_icon_background: "#6F9FAF"
+  adaptive_icon_foreground: "assets/brand/icon/app_icon_foreground.png"
+  min_sdk_android: 24

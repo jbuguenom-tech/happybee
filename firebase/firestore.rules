@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// HappyBee - Reglas de Cloud Firestore (SPEC-001, SPEC-002, SPEC-003, SPEC-005)
+// Principio: cada apoderado solo accede a SUS documentos. Todo lo demás está denegado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // ---------- users/{uid} ----------
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['nombre', 'email', 'rol', 'createdAt'])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 1
+        && request.resource.data.nombre.size() <= 60
+        && request.resource.data.email is string
+        && request.resource.data.rol == 'apoderado';
+      allow update: if isOwner(uid)
+        && request.resource.data.rol == resource.data.rol
+        && request.resource.data.keys().hasOnly(['nombre', 'email', 'rol', 'createdAt']);
+      allow delete: if false;
+    }
+
+    // ---------- children/{childId} ----------
+    match /children/{childId} {
+      function validChild(d) {
+        return d.keys().hasOnly(['apoderadoUid', 'nombre', 'edad', 'avatar', 'createdAt', 'updatedAt'])
+          && d.keys().hasAll(['apoderadoUid', 'nombre', 'edad', 'avatar'])
+          && d.nombre is string && d.nombre.size() >= 1 && d.nombre.size() <= 40
+          && d.edad is int && d.edad >= 7 && d.edad <= 12
+          && d.avatar is string && d.avatar.size() <= 20;
+      }
+
+      allow read: if signedIn() && resource.data.apoderadoUid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.apoderadoUid == request.auth.uid
+        && validChild(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.apoderadoUid == request.auth.uid
+        && request.resource.data.apoderadoUid == resource.data.apoderadoUid
+        && validChild(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---------- brushing_sessions/{sessionId} ----------
+    match /brushing_sessions/{sessionId} {
+      function validSession(d) {
+        return d.keys().hasOnly(['childId', 'apoderadoUid', 'fecha', 'duracion', 'duracionObjetivo',
+                                 'estado', 'evidenciaPath', 'estadoEvidencia'])
+          && d.keys().hasAll(['childId', 'apoderadoUid', 'fecha', 'duracion', 'duracionObjetivo',
+                              'estado', 'evidenciaPath', 'estadoEvidencia'])
+          && d.childId is string
+          && d.fecha is timestamp
+          && d.duracion is int && d.duracion >= 0 && d.duracion <= 3600
+          && d.duracionObjetivo is int && d.duracionObjetivo > 0 && d.duracionObjetivo <= 3600
+          && d.estado in ['completada', 'interrumpida', 'cancelada']
+          && d.estadoEvidencia in ['capturada', 'permiso_denegado', 'camara_no_disponible',
+                                   'error_subida', 'omitida_por_usuario', 'sin_captura']
+          && (d.evidenciaPath == null || d.evidenciaPath is string);
+      }
+
+      allow read: if signedIn() && resource.data.apoderadoUid == request.auth.uid;
+      // El niño referenciado debe pertenecer al apoderado que registra la sesión.
+      allow create: if signedIn()
+        && request.resource.data.apoderadoUid == request.auth.uid
+        && validSession(request.resource.data)
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.apoderadoUid == request.auth.uid
+        && (request.resource.data.evidenciaPath == null
+            || request.resource.data.evidenciaPath.matches('evidence/' + request.auth.uid + '/.*'));
+      // Los registros son inmutables: sin update ni delete (evita duplicados y manipulación).
+      allow update, delete: if false;
+    }
+
+    // Todo lo demás, denegado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

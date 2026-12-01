@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// HappyBee - Reglas de Firebase Storage (SPEC-004)
+// Ruta: evidence/{uid}/{childId}/{sessionId}.jpg  -> solo el apoderado dueño lee/escribe.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /evidence/{uid}/{childId}/{fileName} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+      allow delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

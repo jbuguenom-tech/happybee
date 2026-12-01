@@ -1,0 +1,41 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+.idea/
+.vscode/
+
+# Android
+android/.gradle/
+android/local.properties
+android/captures/
+android/app/debug/
+android/app/profile/
+android/app/release/
+**/GeneratedPluginRegistrant.*
+
+# ===== SEGURIDAD: credenciales y firmas (NUNCA subir) =====
+android/key.properties
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+android/app/google-services.json
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+serviceAccount*.json
+.env
+.env.*
+.firebase/
+firebase-debug.log
+
+# Entregables locales (se publican en GitHub Releases, no en el repo)
+*.apk
+*.aab
