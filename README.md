@@ -1,4 +1,4 @@
-# 🐝 HappyBee — MVP móvil
+#  HappyBee — Móvil
 
 App Android (Flutter + Firebase) que ayuda a niños de 7 a 12 años a formar el hábito del cepillado, con seguimiento para sus apoderados.
 Proyecto: CP-430-0 Desarrollo de Aplicaciones Móviles · Actividad 3 · Autor: **jbuguenom** · Metodología: **Spec-Driven Development**.
